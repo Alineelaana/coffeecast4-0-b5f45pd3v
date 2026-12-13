@@ -301,8 +301,23 @@ export default function AdminDepoimentosScreen() {
     setSaving(true)
 
     try {
-      const parsedInsta = parseInstagramHandle(instagram)
-      const cleanedInsta = parsedInsta ? parsedInsta.username : instagram.trim()
+      // PocketBase aceita apenas UM valor em campo file/texto single (maxSelect=1):
+      // enviar duas partes com o mesmo nome retorna 400 "invalid value".
+      const parseInstaUnico = (valor: string): string => {
+        const digitados = valor
+          .split(/[\s,;]+/)
+          .map((parte) => parte.trim())
+          .filter(Boolean)
+        if (digitados.length === 0) return ''
+        // Prioriza o handle que a usuária digitou por último (ex.: colou dois @)
+        const ultima = digitados[digitados.length - 1]
+        const parsed = parseInstagramHandle(ultima)
+        if (parsed?.username) {
+          return parsed.username
+        }
+        return ultima
+      }
+      const cleanedInsta = parseInstaUnico(instagram)
 
       const formData = new FormData()
       formData.append('nome', nome.trim())
